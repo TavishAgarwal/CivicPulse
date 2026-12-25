@@ -126,7 +126,7 @@ export default function Legal() {
   const page = PAGES[pathname.replace(/\/+$/, '')] || PAGES['/privacy'];
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   return (
