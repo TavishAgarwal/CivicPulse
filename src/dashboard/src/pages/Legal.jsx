@@ -20,7 +20,7 @@ const PAGES = {
       },
       {
         heading: 'If you create an account',
-        body: ['Firebase Authentication handles your email address and password. Your email, chosen role, display name and sign-up date are saved in Firestore so the dashboard can show the right pages.'],
+        body: ['Firebase Authentication handles your email address and password. Your email, role, display name and sign-up date are saved in Firestore so the dashboard can show the right pages.'],
       },
       {
         heading: 'If you use the volunteer app',
