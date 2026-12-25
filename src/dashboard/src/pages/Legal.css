@@ -1,0 +1,66 @@
+.legal {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+.legal__inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+  line-height: 1.7;
+}
+
+.legal__brand {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal__title {
+  margin: 40px 0 8px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.legal__intro {
+  color: var(--color-text-secondary);
+}
+
+.legal__section {
+  margin-top: 32px;
+}
+
+.legal__section h2 {
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+}
+
+.legal__section ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.legal__section li + li {
+  margin-top: 6px;
+}
+
+.legal__section a,
+.legal__nav a {
+  color: var(--color-accent);
+}
+
+.legal__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.legal__nav a[aria-current='page'] {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}

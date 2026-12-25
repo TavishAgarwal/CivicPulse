@@ -8,7 +8,7 @@ import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
-import LegalStub from './pages/LegalStub';
+import Legal from './pages/Legal';
 import Dashboard from './pages/Dashboard';
 import WardDetail from './pages/WardDetail';
 import WardHistory from './pages/WardHistory';
@@ -36,10 +36,10 @@ export default function App() {
       {/* Public routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/privacy" element={<LegalStub />} />
-      <Route path="/terms" element={<LegalStub />} />
-      <Route path="/dpa" element={<LegalStub />} />
-      <Route path="/dpdpa" element={<LegalStub />} />
+      <Route path="/privacy" element={<Legal />} />
+      <Route path="/terms" element={<Legal />} />
+      <Route path="/dpa" element={<Legal />} />
+      <Route path="/dpdpa" element={<Legal />} />
 
       {/* Protected app routes */}
       <Route path="/dashboard" element={<ProtectedRoute><ErrorBoundary><Layout /></ErrorBoundary></ProtectedRoute>}>

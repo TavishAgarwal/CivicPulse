@@ -1,12 +1,30 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+/// Whether a push message is a dispatch alert, as sent by
+/// `onCSSUpdate` in functions/index.js.
+bool isDispatchAlert(Map<String, dynamic> data) =>
+    data['type'] == 'auto_dispatch';
+
 /// Handles FCM push notifications for volunteer dispatch alerts
 class NotificationService {
+  NotificationService({required this.onDispatchAlertOpened});
+
+  static const _topic = 'dispatch_alerts';
+
+  /// Called when the user taps a dispatch alert, including the tap that
+  /// launched the app.
+  final VoidCallback onDispatchAlertOpened;
+
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   Future<void> init() async {
     try {
+      // Handle notification taps: from the background, then from a cold start
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleOpened);
+      final initialMessage = await _messaging.getInitialMessage();
+      if (initialMessage != null) _handleOpened(initialMessage);
+
       // Request notification permissions
       final settings = await _messaging.requestPermission(
         alert: true,
@@ -21,19 +39,9 @@ class NotificationService {
         debugPrint('[FCM] Notifications denied');
       }
 
-      // Get FCM token (will fail on iOS Simulator — that's OK)
-      try {
-        final token = await _messaging.getToken();
-        debugPrint('[FCM] Token: $token');
-      } catch (e) {
-        debugPrint('[FCM] Token retrieval failed (expected on Simulator): $e');
-      }
-
-      // Listen for token refresh
-      _messaging.onTokenRefresh.listen((newToken) {
-        debugPrint('[FCM] Token refreshed: $newToken');
-        // TODO: Save to Firestore volunteer profile
-      });
+      // Alerts are sent to a topic, so device tokens are never stored:
+      // volunteer profiles are publicly readable.
+      _messaging.onTokenRefresh.listen((_) => _subscribe());
 
       // Handle foreground messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
@@ -41,23 +49,22 @@ class NotificationService {
         // Notification will be shown by the system on Android
       });
 
-      // Handle notification tap when app was in background
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        debugPrint('[FCM] App opened from notification: ${message.data}');
-        // TODO: Navigate to dispatch detail
-      });
-
-      // Subscribe to topic for dispatch alerts
-      try {
-        await _messaging.subscribeToTopic('dispatch_alerts');
-        debugPrint('[FCM] Subscribed to dispatch_alerts topic');
-      } catch (e) {
-        debugPrint('[FCM] Topic subscription failed (expected on Simulator): $e');
-      }
+      await _subscribe();
     } catch (e) {
       debugPrint('[FCM] Notification init failed (non-fatal): $e');
     }
   }
 
-  Future<String?> getToken() => _messaging.getToken();
+  Future<void> _subscribe() async {
+    try {
+      await _messaging.subscribeToTopic(_topic);
+      debugPrint('[FCM] Subscribed to $_topic topic');
+    } catch (e) {
+      debugPrint('[FCM] Topic subscription failed (expected on Simulator): $e');
+    }
+  }
+
+  void _handleOpened(RemoteMessage message) {
+    if (isDispatchAlert(message.data)) onDispatchAlertOpened();
+  }
 }
