@@ -58,7 +58,7 @@ export default function Settings() {
         <div className="settings-grid">
           <SettingRow label="User ID" value={user?.id || '—'} />
           <SettingRow label="Email" value={user?.email || '—'} />
-          <SettingRow label="Role" value={user?.role || 'coordinator'} />
+          <SettingRow label="Role" value={user?.role || 'readonly'} />
         </div>
       </div>
 

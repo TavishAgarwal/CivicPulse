@@ -120,11 +120,25 @@ python seed_firestore.py
 
 Populates Firestore with 30 Delhi wards, 30 volunteer profiles, and dispatch records.
 
-### Deploy to Firebase Hosting
+### Assign Roles
+
+New accounts are read-only viewers. Roles are changed by an admin in the [Firebase Console](https://console.firebase.google.com/project/civicpulse18/firestore), never by the app:
+
+- **Make someone a coordinator:** in `users/{their user ID}`, set `role` to `coordinator`.
+- **Link a volunteer's phone:** in `volunteers/{volunteer ID}`, set `authUid` to the phone ID shown on the app's Profile screen. The phone can then accept, complete or decline that volunteer's dispatches.
+
+Check the rules after changing them (needs Java 21+):
+
+```bash
+cd tests/firestore && npm install && npm test
+```
+
+### Deploy to Firebase
+
 
 ```bash
 cd src/dashboard && npm run build
-cd ../.. && firebase deploy --only hosting
+cd ../.. && firebase deploy --only firestore:rules,hosting
 ```
 
 ---
@@ -450,7 +464,7 @@ CivicPulse is built privacy-first. These are non-negotiable:
 2. **Ward-level granularity only** — individual-level data is never stored or processed
 3. **Consent opt-in required** — new data sources require verified MOUs (see [docs/partners.md](./docs/partners.md))
 4. **Data residency** — Firestore `asia-south1` (Mumbai region) for all Indian city data
-5. **Firestore Security Rules** — public read for demo mode; write operations gated by coordinator auth
+5. **Firestore Security Rules** — public read for demo mode; only coordinators create dispatches, and volunteers can only answer their own
 6. **Encryption** — TLS 1.3 in transit, AES-256 at rest (managed by Firebase)
 
 Full framework → [docs/privacy-framework.md](./docs/privacy-framework.md) · Vulnerability reporting → [SECURITY.md](./SECURITY.md)

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/firestore_service.dart';
@@ -47,6 +48,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 4),
               Text('Volunteer dashboard',
                   style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: 20),
+
+              // Coordinators link this ID to a volunteer profile (authUid)
+              const Text('PHONE ID',
+                  style: TextStyle(
+                    color: AppTheme.textMuted,
+                    fontSize: 10,
+                    letterSpacing: 1.5,
+                  )),
+              const SizedBox(height: 4),
+              SelectableText(
+                FirebaseAuth.instance.currentUser?.uid ?? 'Not signed in',
+                style: const TextStyle(
+                    color: AppTheme.textPrimary, fontSize: 13),
+              ),
               const SizedBox(height: 20),
 
               // Volunteer selector (demo)

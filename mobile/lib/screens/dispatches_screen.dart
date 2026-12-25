@@ -1,6 +1,16 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/firestore_service.dart';
+
+/// What to tell the volunteer when a dispatch could not be updated.
+String dispatchErrorMessage(Object error) {
+  if (error is FirebaseException && error.code == 'permission-denied') {
+    return 'This phone is not linked to the assigned volunteer. '
+        'Give the phone ID on your Profile to a coordinator.';
+  }
+  return 'The dispatch could not be updated. Check your connection and try again.';
+}
 
 class DispatchesScreen extends StatelessWidget {
   final FirestoreService _fs = FirestoreService();
@@ -155,7 +165,7 @@ class _DispatchCardState extends State<_DispatchCard> {
       debugPrint('[Dispatch] ERROR updating status: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(dispatchErrorMessage(e))),
         );
       }
     } finally {

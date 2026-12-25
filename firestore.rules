@@ -13,10 +13,21 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coordinator';
     }
 
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
     // ── Users ─────────────────────────────────────────
+    // Everyone signs up as 'readonly'. Only an admin (Firebase Console or
+    // Admin SDK) can make someone a coordinator.
     match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow write: if request.auth.uid == userId;
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['email', 'role', 'displayName', 'createdAt']) &&
+        request.resource.data.role == 'readonly' &&
+        request.resource.data.email == request.auth.token.email;
+      allow update: if isAuthenticated() && request.auth.uid == userId &&
+        changedKeys().hasOnly(['displayName']);
     }
 
     // ── Cities + Wards (public read for demo mode) ───
@@ -36,18 +47,38 @@ service cloud.firestore {
     }
 
     // ── Volunteers (public read for demo mode) ───────
+    // authUid links a profile to the volunteer's phone. See README.
     match /volunteers/{volunteerId} {
       allow read: if true;
-      allow create: if isAuthenticated();
-      allow update: if isAuthenticated() &&
-        (request.auth.uid == volunteerId || isCoordinator());
+      allow create, update: if isCoordinator();
     }
 
-    // ── Dispatches (public read + update for demo mode) ─
+    // ── Dispatches (public read for demo mode) ────────
     match /dispatches/{dispatchId} {
+      function isAssignedVolunteer() {
+        return isAuthenticated() &&
+          get(/databases/$(database)/documents/volunteers/$(resource.data.volunteerId)).data.authUid == request.auth.uid;
+      }
+
+      function isVolunteerStep() {
+        return (resource.data.status in ['pending', 'active'] &&
+            request.resource.data.status in ['confirmed', 'cancelled']) ||
+          (resource.data.status == 'confirmed' &&
+            request.resource.data.status in ['completed', 'cancelled']);
+      }
+
       allow read: if true;
-      allow create: if true;
-      allow update: if true;
+      allow create: if isCoordinator() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.dispatchedAt == request.time;
+      // Who was sent, where and by whom can never be changed
+      allow update: if (isCoordinator() &&
+          changedKeys().hasOnly(['status', 'confirmedAt', 'updatedAt', 'auditLog']) &&
+          request.resource.data.status in ['pending', 'active', 'confirmed', 'completed', 'cancelled']) ||
+        (isAssignedVolunteer() && isVolunteerStep() &&
+          changedKeys().hasOnly(['status', 'updatedAt']) &&
+          request.resource.data.updatedAt == request.time);
     }
 
     // ── Signals ───────────────────────────────────────

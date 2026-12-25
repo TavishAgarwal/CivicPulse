@@ -121,24 +121,37 @@ export default function DispatchConsole() {
     const vol = suggestions.find((s) => s.volunteer_id === volunteerId);
     const wardData = wards.find((w) => (w.id || w.ward_id) === selectedWard);
 
-    try {
-      await createDispatch({
-        wardId: selectedWard,
-        wardName: wardData?.ward_code || wardData?.name || selectedWard,
-        volunteerId,
-        volunteerName: vol?.display_handle || volunteerId,
-        cssAtDispatch: wardData?.css_score || 0,
-        matchScore: vol?.match_score || 0,
-        createdBy: user?.id || 'coordinator',
-      });
-    } catch {
-      /* Demo mode — still show success */
-    }
-
     const handle = vol?.display_handle || volunteerId;
-    setMessage({ type: 'success', text: `✅ Dispatch confirmed — ${handle} has been notified via Firebase.` });
-    setSuggestions((prev) => prev.filter((s) => s.volunteer_id !== volunteerId));
-    setConfirmLoading(null);
+    const dispatch = {
+      wardId: selectedWard,
+      wardName: wardData?.ward_code || wardData?.name || selectedWard,
+      volunteerId,
+      volunteerName: handle,
+      cssAtDispatch: wardData?.css_score || 0,
+      matchScore: vol?.match_score || 0,
+      createdBy: user?.id,
+    };
+
+    try {
+      if (user?.demo) {
+        /* Demo users are not signed in, so show the dispatch without saving it */
+        setDispatches((prev) => [{ ...dispatch, id: `demo-${Date.now()}`, status: 'pending' }, ...prev]);
+        setMessage({ type: 'success', text: `Demo dispatch created for ${handle}. Nothing was saved or sent.` });
+      } else {
+        await createDispatch(dispatch);
+        setMessage({ type: 'success', text: `Dispatch created for ${handle}.` });
+      }
+      setSuggestions((prev) => prev.filter((s) => s.volunteer_id !== volunteerId));
+    } catch (err) {
+      setMessage({
+        type: 'error',
+        text: err.code === 'permission-denied'
+          ? 'Your account cannot create dispatches. Ask an admin for coordinator access.'
+          : 'The dispatch could not be saved. Check your connection and try again.',
+      });
+    } finally {
+      setConfirmLoading(null);
+    }
   };
 
   /* Skill toggle */

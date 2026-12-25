@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
           setUser({
             id: firebaseUser.uid,
             email: firebaseUser.email,
-            role: profile.role || 'coordinator',
+            role: profile.role || 'readonly',
             displayName: profile.displayName || firebaseUser.email?.split('@')[0],
             demo: false,
           });
@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
           setUser({
             id: firebaseUser.uid,
             email: firebaseUser.email,
-            role: 'coordinator',
+            role: 'readonly',
             displayName: firebaseUser.email?.split('@')[0],
             demo: false,
           });
@@ -68,13 +68,14 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  /* Register with Firebase Auth + Firestore profile */
-  const register = useCallback(async (email, password, role = 'coordinator') => {
+  /* Register with Firebase Auth + Firestore profile. New accounts are always
+     read-only: firestore.rules rejects any other role. */
+  const register = useCallback(async (email, password) => {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
     /* Create Firestore user profile */
     await setDoc(doc(db, 'users', credential.user.uid), {
-      email,
-      role,
+      email: credential.user.email,
+      role: 'readonly',
       displayName: email.split('@')[0],
       createdAt: serverTimestamp(),
     });

@@ -15,7 +15,6 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('coordinator');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +25,6 @@ export default function Login() {
     setEmail('');
     setPassword('');
     setConfirmPassword('');
-    setRole('coordinator');
     setError('');
     setSuccess('');
   };
@@ -74,7 +72,7 @@ export default function Login() {
 
     setIsLoading(true);
     try {
-      await register(email, password, role);
+      await register(email, password);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       const firebaseErrors = {
@@ -174,18 +172,9 @@ export default function Login() {
                 />
               </div>
 
-              <div className="form-group">
-                <label className="input-label" htmlFor="role">Role</label>
-                <select
-                  className="input-field"
-                  id="role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option value="coordinator">Coordinator</option>
-                  <option value="readonly">Read-only Viewer</option>
-                </select>
-              </div>
+              <p className="login-toggle-text">
+                New accounts can view everything. An admin can give you coordinator access.
+              </p>
             </>
           )}
 
